@@ -118,7 +118,7 @@ function buildTimingXml(shapes: TargetShape[], slideDurationMs: number): string 
 export async function convertPptxBufferToAnimatedPpsx(
   pptxData: ArrayBuffer | Uint8Array,
   configs: SlideAnimationConfig[],
-  options?: { loopShow?: boolean; format?: 'ppsx' | 'pptx' }
+  options?: { loopShow?: boolean; format?: 'ppsx' | 'pptx'; animateElements?: boolean }
 ): Promise<Uint8Array> {
   const zip = await JSZip.loadAsync(pptxData);
   const format = options?.format ?? 'ppsx';
@@ -152,7 +152,7 @@ export async function convertPptxBufferToAnimatedPpsx(
     slideXml = slideXml.replace(/<p:transition[\s\S]*?<\/p:transition>/g, '');
     slideXml = slideXml.replace(/<p:timing[\s\S]*?<\/p:timing>/g, '');
 
-    const shapes = extractAnimatableShapes(slideXml);
+    const shapes = options?.animateElements === false ? [] : extractAnimatableShapes(slideXml);
     const transitionXml = buildTransitionXml(cfg.transition);
     const timingXml = buildTimingXml(shapes, cfg.durationMs);
 
