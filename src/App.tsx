@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, Download, Maximize2, Minimize2 } from 'lucide-react';
 import { SLIDES } from './data/slidesData';
 import { SlideCanvas } from './components/SlideCanvas';
-import { buildPpsxUint8Array } from './lib/ppsxBuilder';
 
 export function App() {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -63,6 +62,7 @@ export function App() {
     setIsExporting(true);
     setExportMessage(null);
     try {
+      const { buildPpsxUint8Array } = await import('./lib/ppsxBuilder');
       const bytes = await buildPpsxUint8Array({ format: 'pptx', clickToReveal: true });
       const blob = new Blob([bytes.buffer as ArrayBuffer], {
         type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
