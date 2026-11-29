@@ -1,18 +1,15 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { toPng } from 'html-to-image';
 import { ChevronLeft, ChevronRight, Download, Maximize2, Minimize2 } from 'lucide-react';
 import { SLIDES } from './data/slidesData';
 import { SlideCanvas } from './components/SlideCanvas';
-import { buildVisualPptx } from './lib/visualPptxBuilder';
+import { buildPpsxUint8Array } from './lib/ppsxBuilder';
 
 export function App() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isExporting, setIsExporting] = useState(false);
   const [exportMessage, setExportMessage] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const exportFrameRef = useRef<HTMLIFrameElement>(null);
-
   const currentSlide = SLIDES[currentIndex];
 
   const goToSlide = useCallback((index: number) => {
@@ -66,31 +63,7 @@ export function App() {
     setIsExporting(true);
     setExportMessage(null);
     try {
-      const exportFrame = exportFrameRef.current;
-      const exportDocument = exportFrame?.contentDocument;
-      const exportRoot = exportDocument?.querySelector('[data-export-render-root]');
-      const exportSlideElements = exportRoot
-        ? Array.from(exportRoot.querySelectorAll<HTMLElement>('[data-export-slide]'))
-        : [];
-      if (exportSlideElements.length !== SLIDES.length || !exportDocument) {
-        throw new Error('The exact-slide renderer is still starting. Please try again.');
-      }
-
-      await exportDocument.fonts.ready;
-      await new Promise((resolve) => window.setTimeout(resolve, 1600));
-      const slideImages: string[] = [];
-      for (const slideElement of exportSlideElements) {
-        slideImages.push(
-          await toPng(slideElement, {
-            cacheBust: true,
-            pixelRatio: 2,
-            width: 1120,
-            height: 630,
-          }),
-        );
-      }
-
-      const bytes = await buildVisualPptx(slideImages);
+      const bytes = await buildPpsxUint8Array({ format: 'pptx', clickToReveal: true });
       const blob = new Blob([bytes.buffer as ArrayBuffer], {
         type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
       });
@@ -102,25 +75,13 @@ export function App() {
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setExportMessage('Your PowerPoint presentation has been downloaded.');
+      setExportMessage('Your editable PowerPoint with click-to-reveal animations has been downloaded.');
     } catch (error) {
       setExportMessage(error instanceof Error ? error.message : 'Unable to create the PowerPoint file.');
     } finally {
       setIsExporting(false);
     }
   };
-
-  if (new URLSearchParams(window.location.search).has('pptx-render')) {
-    return (
-      <main data-export-render-root className="w-[1120px]">
-        {SLIDES.map((slide) => (
-          <div key={slide.id} data-export-slide={slide.id} className="h-[630px] w-[1120px] overflow-hidden">
-            <SlideCanvas slide={slide} />
-          </div>
-        ))}
-      </main>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-[#f5f7f8] text-slate-900">
@@ -246,23 +207,18 @@ export function App() {
               className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#10263d] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1a3a57] disabled:cursor-wait disabled:opacity-60"
             >
               <Download className="h-4 w-4" aria-hidden="true" />
-              {isExporting ? 'Preparing exact-slide PPTX…' : 'Download PPTX'}
+              {isExporting ? 'Building animated PPTX…' : 'Download Animated PPTX'}
             </button>
           </div>
+          <p className="mt-2 text-center text-xs text-slate-500">
+            Text, diagrams, and cards stay editable and reveal in stages as you click.
+          </p>
 
           {exportMessage && (
             <p role="status" className="mt-3 text-center text-xs text-slate-600">{exportMessage}</p>
           )}
         </section>
 
-        <iframe
-          ref={exportFrameRef}
-          src="/?pptx-render=1"
-          title="PowerPoint slide renderer"
-          aria-hidden="true"
-          tabIndex={-1}
-          className="pointer-events-none fixed left-[-12000px] top-0 h-[630px] w-[1120px] border-0"
-        />
       </main>
     </div>
   );

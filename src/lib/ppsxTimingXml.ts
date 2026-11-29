@@ -90,18 +90,51 @@ function buildShapeEffectNode(
   return `<p:par><p:cTn id="${parId}" presetID="${presetID}" presetClass="entr" presetSubtype="${presetSubtype}" fill="hold" nodeType="withEffect"><p:stCondLst><p:cond delay="${delayMs}"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="${setId}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${shape.id}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set>${effectXml}</p:childTnLst></p:cTn></p:par>`;
 }
 
-function buildTimingXml(shapes: TargetShape[], slideDurationMs: number): string {
+function getRevealPriority(name: string): number {
+  const semanticName = name.replace(/^(?:FADE|RISE|WIPE|ZOOM)_/, '');
+  if (/(?:Kicker|MainTitle|Title|Subtitle|Tagline|Presenter|HeaderAccent|TitleBar|MetaRule)/.test(semanticName)) return 0;
+  if (/Callout/.test(semanticName)) return 3;
+  if (/(?:Diag|Axis|Curve|Spectrum|Spec|Jab|PES|FC|SC|Hero|Band|State|Energy|Surface)/.test(semanticName)) return 2;
+  return 1;
+}
+
+function buildClickTimingXml(shapes: TargetShape[], nextId: () => number): string {
+  const tmRootId = nextId();
+  const mainSeqId = nextId();
+  const orderedShapes = shapes
+    .map((shape, index) => ({ shape, index }))
+    .sort((a, b) => getRevealPriority(a.shape.name) - getRevealPriority(b.shape.name) || a.index - b.index)
+    .map(({ shape }) => shape);
+  const bldLst = orderedShapes.map((shape) => `<p:bldP spid="${shape.id}" grpId="0"/>`).join('');
+  const clickGroups: string[] = [];
+
+  for (let index = 0; index < orderedShapes.length; index += 3) {
+    const clickGroupId = nextId();
+    const subGroupId = nextId();
+    const effectNodes = orderedShapes
+      .slice(index, index + 3)
+      .map((shape, groupIndex) => buildShapeEffectNode(shape, groupIndex * 110, nextId))
+      .join('');
+    clickGroups.push(
+      `<p:par><p:cTn id="${clickGroupId}" fill="hold" nodeType="clickEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="${subGroupId}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${effectNodes}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>`,
+    );
+  }
+
+  return `<p:timing><p:tnLst><p:par><p:cTn id="${tmRootId}" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="${mainSeqId}" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${clickGroups.join('')}</p:childTnLst><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst>${bldLst}</p:bldLst></p:timing>`;
+}
+
+function buildTimingXml(shapes: TargetShape[], slideDurationMs: number, clickToReveal = false): string {
   if (shapes.length === 0) return '';
 
   let cTnCounter = 1;
   const nextId = () => cTnCounter++;
+  if (clickToReveal) return buildClickTimingXml(shapes, nextId);
 
-  const tmRootId = nextId(); // 1
-  const mainSeqId = nextId(); // 2
-  const clickGroupId = nextId(); // 3
-  const subGroupId = nextId(); // 4
+  const tmRootId = nextId();
+  const mainSeqId = nextId();
+  const clickGroupId = nextId();
+  const subGroupId = nextId();
 
-  // Fit all animations comfortably inside the first ~55% of the slide duration so the audience has ample reading time
   const maxAnimWindow = Math.max(1800, Math.min(4800, Math.round(slideDurationMs * 0.52)));
   const stepMs =
     shapes.length > 1 ? Math.min(260, Math.max(110, Math.floor((maxAnimWindow - 200) / (shapes.length - 1)))) : 0;
@@ -109,7 +142,6 @@ function buildTimingXml(shapes: TargetShape[], slideDurationMs: number): string 
   const effectNodes = shapes
     .map((shape, index) => buildShapeEffectNode(shape, 160 + index * stepMs, nextId))
     .join('');
-
   const bldLst = shapes.map((shape) => `<p:bldP spid="${shape.id}" grpId="0"/>`).join('');
 
   return `<p:timing><p:tnLst><p:par><p:cTn id="${tmRootId}" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="${mainSeqId}" dur="indefinite" nodeType="mainSeq"><p:childTnLst><p:par><p:cTn id="${clickGroupId}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="${subGroupId}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${effectNodes}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst>${bldLst}</p:bldLst></p:timing>`;
@@ -118,7 +150,7 @@ function buildTimingXml(shapes: TargetShape[], slideDurationMs: number): string 
 export async function convertPptxBufferToAnimatedPpsx(
   pptxData: ArrayBuffer | Uint8Array,
   configs: SlideAnimationConfig[],
-  options?: { loopShow?: boolean; format?: 'ppsx' | 'pptx'; animateElements?: boolean }
+  options?: { loopShow?: boolean; format?: 'ppsx' | 'pptx'; clickToReveal?: boolean }
 ): Promise<Uint8Array> {
   const zip = await JSZip.loadAsync(pptxData);
   const format = options?.format ?? 'ppsx';
@@ -152,9 +184,9 @@ export async function convertPptxBufferToAnimatedPpsx(
     slideXml = slideXml.replace(/<p:transition[\s\S]*?<\/p:transition>/g, '');
     slideXml = slideXml.replace(/<p:timing[\s\S]*?<\/p:timing>/g, '');
 
-    const shapes = options?.animateElements === false ? [] : extractAnimatableShapes(slideXml);
+    const shapes = extractAnimatableShapes(slideXml);
     const transitionXml = buildTransitionXml(cfg.transition);
-    const timingXml = buildTimingXml(shapes, cfg.durationMs);
+    const timingXml = buildTimingXml(shapes, cfg.durationMs, options?.clickToReveal ?? false);
 
     slideXml = slideXml.replace('</p:sld>', `${transitionXml}${timingXml}</p:sld>`);
     zip.file(slidePath, slideXml);

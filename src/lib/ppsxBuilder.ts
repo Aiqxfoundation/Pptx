@@ -7,6 +7,7 @@ export interface PpsxExportOptions {
   transitionOverride?: 'auto' | TransitionKind;
   loopShow?: boolean;
   format?: 'ppsx' | 'pptx';
+  clickToReveal?: boolean;
 }
 
 const PALETTE = {
@@ -81,7 +82,7 @@ function addContentChrome(pptx: PptxGenJS, slide: PptxGenJS.Slide, def: SlideDef
     y: 7.1,
     w: 9.5,
     h: 0.3,
-    fontFace: 'Calibri',
+    fontFace: 'Aptos',
     fontSize: 9.5,
     color: PALETTE.muted,
     margin: 0,
@@ -108,7 +109,7 @@ function addContentChrome(pptx: PptxGenJS, slide: PptxGenJS.Slide, def: SlideDef
     y: 0.25,
     w: 11.5,
     h: 0.26,
-    fontFace: 'Calibri',
+    fontFace: 'Aptos',
     fontSize: 10,
     bold: true,
     charSpacing: 1.8,
@@ -122,7 +123,7 @@ function addContentChrome(pptx: PptxGenJS, slide: PptxGenJS.Slide, def: SlideDef
     y: 0.5,
     w: 12.03,
     h: 0.52,
-    fontFace: 'Calibri',
+    fontFace: 'Aptos',
     fontSize: 25,
     bold: true,
     color: PALETTE.ink,
@@ -184,7 +185,7 @@ function addCardBox(
   const titleText: PptxGenJS.TextProps[] = [
     {
       text: card.title,
-      options: { fontFace: 'Calibri', fontSize: 13.5, bold: true, color: PALETTE.ink, breakLine: true },
+      options: { fontFace: 'Aptos', fontSize: 13.5, bold: true, color: PALETTE.ink, breakLine: true },
     },
   ];
   if (hasTag) {
@@ -195,7 +196,7 @@ function addCardBox(
   }
   titleText.push({
     text: card.body,
-    options: { fontFace: 'Calibri', fontSize: 11.5, color: PALETTE.body },
+    options: { fontFace: 'Aptos', fontSize: 11.5, color: PALETTE.body },
   });
 
   slide.addText(titleText, {
@@ -234,11 +235,11 @@ function addCalloutBox(
     [
       {
         text: label.toUpperCase() + '\n',
-        options: { fontFace: 'Calibri', fontSize: 9.5, bold: true, charSpacing: 1.2, color: colors.line },
+        options: { fontFace: 'Aptos', fontSize: 9.5, bold: true, charSpacing: 1.2, color: colors.line },
       },
       {
         text: text,
-        options: { fontFace: 'Calibri', fontSize: 11.5, bold: false, color: PALETTE.ink },
+        options: { fontFace: 'Aptos', fontSize: 11.5, bold: false, color: PALETTE.ink },
       },
     ],
     {
@@ -263,7 +264,7 @@ function addBulletsList(
   const items: PptxGenJS.TextProps[] = points.map((pt, idx) => ({
     text: pt,
     options: {
-      fontFace: 'Calibri',
+      fontFace: 'Aptos',
       fontSize,
       color: PALETTE.body,
       bullet: { code: '25AA', color: PALETTE.cyan },
@@ -313,7 +314,7 @@ function addFlowPipeline(
       [
         {
           text: step.title + (step.subtitle ? '\n' : ''),
-          options: { fontFace: 'Calibri', fontSize: 11.5, bold: true, color: PALETTE.ink },
+          options: { fontFace: 'Aptos', fontSize: 11.5, bold: true, color: PALETTE.ink },
         },
         ...(step.subtitle
           ? [
@@ -372,7 +373,7 @@ function addDiagramFrame(
     y: box.y + 0.1,
     w: box.w - 0.36,
     h: 0.25,
-    fontFace: 'Calibri',
+    fontFace: 'Aptos',
     fontSize: 9.5,
     bold: true,
     charSpacing: 1.3,
@@ -387,7 +388,7 @@ function addDiagramFrame(
       y: box.y + box.h - 0.36,
       w: box.w - 0.36,
       h: 0.28,
-      fontFace: 'Calibri',
+      fontFace: 'Aptos',
       fontSize: 9.5,
       italic: true,
       color: PALETTE.muted,
@@ -501,7 +502,7 @@ function renderSlideDiagram(
         y: iy + 0.14,
         w: 2.2,
         h: 0.25,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 10.5,
         bold: true,
         color: PALETTE.cyan,
@@ -513,7 +514,7 @@ function renderSlideDiagram(
         y: iy + ih * 0.35,
         w: 2.6,
         h: 0.25,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 10,
         bold: true,
         color: PALETTE.blue,
@@ -563,7 +564,7 @@ function renderSlideDiagram(
         y: iy + 0.05,
         w: 2.2,
         h: 0.24,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 9.5,
         bold: true,
         color: PALETTE.ink,
@@ -575,7 +576,7 @@ function renderSlideDiagram(
         y: iy + ih - 0.2,
         w: 3.6,
         h: 0.22,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 9.5,
         color: PALETTE.muted,
         margin: 0,
@@ -607,7 +608,7 @@ function renderSlideDiagram(
         });
         slide.addText(
           [
-            { text: b.title + '\n', options: { fontFace: 'Calibri', fontSize: 11, bold: true, color: PALETTE.white } },
+            { text: b.title + '\n', options: { fontFace: 'Aptos', fontSize: 11, bold: true, color: PALETTE.white } },
             { text: b.sub, options: { fontFace: 'Consolas', fontSize: 9.5, color: PALETTE.white } },
           ],
           {
@@ -635,7 +636,7 @@ function renderSlideDiagram(
         y: iy + 2.28,
         w: iw - 0.2,
         h: 0.3,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 11,
         bold: true,
         color: PALETTE.ink,
@@ -745,7 +746,7 @@ function renderSlideDiagram(
         y: iy + ih * 0.42,
         w: 1.32,
         h: 0.46,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 9.5,
         bold: true,
         color: PALETTE.amber,
@@ -758,7 +759,7 @@ function renderSlideDiagram(
         y: iy + 0.15 + hWell * 0.52,
         w: 1.15,
         h: 0.46,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 9.5,
         bold: true,
         color: PALETTE.emerald,
@@ -770,7 +771,7 @@ function renderSlideDiagram(
         y: iy + ih * 0.82,
         w: 1.2,
         h: 0.25,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 10.5,
         bold: true,
         color: PALETTE.blue,
@@ -782,7 +783,7 @@ function renderSlideDiagram(
         y: iy + 0.15,
         w: 1.4,
         h: 0.25,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 10.5,
         bold: true,
         color: PALETTE.cyan,
@@ -794,7 +795,7 @@ function renderSlideDiagram(
         y: iy + ih - 0.18,
         w: 2.2,
         h: 0.22,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 9.5,
         color: PALETTE.muted,
         margin: 0,
@@ -887,10 +888,10 @@ function renderSlideDiagram(
       });
 
       // Labels for states
-      slide.addText('S₀', { x: sX - 0.35, y: yS0 - 0.14, w: 0.34, h: 0.25, fontFace: 'Calibri', fontSize: 12, bold: true, color: PALETTE.blue, margin: 0, objectName: 'FADE_Jab_S0L' });
-      slide.addText('S₁', { x: sX - 0.35, y: yS1 - 0.14, w: 0.34, h: 0.25, fontFace: 'Calibri', fontSize: 12, bold: true, color: PALETTE.cyan, margin: 0, objectName: 'FADE_Jab_S1L' });
-      slide.addText('S₂', { x: sX - 0.35, y: yS2 - 0.14, w: 0.34, h: 0.25, fontFace: 'Calibri', fontSize: 12, bold: true, color: PALETTE.cyan, margin: 0, objectName: 'FADE_Jab_S2L' });
-      slide.addText('T₁', { x: tX + tW + 0.06, y: yT1 - 0.14, w: 0.34, h: 0.25, fontFace: 'Calibri', fontSize: 12, bold: true, color: PALETTE.amber, margin: 0, objectName: 'FADE_Jab_T1L' });
+      slide.addText('S₀', { x: sX - 0.35, y: yS0 - 0.14, w: 0.34, h: 0.25, fontFace: 'Aptos', fontSize: 12, bold: true, color: PALETTE.blue, margin: 0, objectName: 'FADE_Jab_S0L' });
+      slide.addText('S₁', { x: sX - 0.35, y: yS1 - 0.14, w: 0.34, h: 0.25, fontFace: 'Aptos', fontSize: 12, bold: true, color: PALETTE.cyan, margin: 0, objectName: 'FADE_Jab_S1L' });
+      slide.addText('S₂', { x: sX - 0.35, y: yS2 - 0.14, w: 0.34, h: 0.25, fontFace: 'Aptos', fontSize: 12, bold: true, color: PALETTE.cyan, margin: 0, objectName: 'FADE_Jab_S2L' });
+      slide.addText('T₁', { x: tX + tW + 0.06, y: yT1 - 0.14, w: 0.34, h: 0.25, fontFace: 'Aptos', fontSize: 12, bold: true, color: PALETTE.amber, margin: 0, objectName: 'FADE_Jab_T1L' });
 
       // Absorption arrows
       slide.addShape(pptx.ShapeType.line, {
@@ -906,7 +907,7 @@ function renderSlideDiagram(
         y: (yS0 + yS1) / 2 - 0.15,
         w: 0.82,
         h: 0.45,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 9.5,
         bold: true,
         color: PALETTE.amber,
@@ -928,7 +929,7 @@ function renderSlideDiagram(
         y: (yS2 + yS1) / 2 - 0.2,
         w: 0.75,
         h: 0.24,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 9.5,
         bold: true,
         color: PALETTE.emerald,
@@ -950,7 +951,7 @@ function renderSlideDiagram(
         y: (yS0 + yS1) / 2 - 0.15,
         w: 1.05,
         h: 0.45,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 9.5,
         bold: true,
         color: PALETTE.blue,
@@ -972,7 +973,7 @@ function renderSlideDiagram(
         y: yS1 - 0.22,
         w: 0.5,
         h: 0.22,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 9.5,
         bold: true,
         color: PALETTE.amber,
@@ -995,7 +996,7 @@ function renderSlideDiagram(
         y: (yS0 + yT1) / 2 - 0.15,
         w: 1.25,
         h: 0.45,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 9.5,
         bold: true,
         color: PALETTE.crimson,
@@ -1077,7 +1078,7 @@ function renderSlideDiagram(
         y: iy + 0.02,
         w: 1.35,
         h: 0.24,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 9.5,
         bold: true,
         color: PALETTE.amber,
@@ -1089,7 +1090,7 @@ function renderSlideDiagram(
         y: iy + ih * 0.47 - 0.46,
         w: 2.0,
         h: 0.24,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 10,
         bold: true,
         color: PALETTE.amber,
@@ -1102,7 +1103,7 @@ function renderSlideDiagram(
         y: iy + 0.16,
         w: 1.8,
         h: 0.24,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 10,
         bold: true,
         color: PALETTE.cyan,
@@ -1114,7 +1115,7 @@ function renderSlideDiagram(
         y: iy + ih * 0.82,
         w: 1.8,
         h: 0.24,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 10,
         bold: true,
         color: PALETTE.blue,
@@ -1143,7 +1144,7 @@ function renderSlideDiagram(
         y: iy + 0.3,
         w: bW - 0.2,
         h: 0.56,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 12,
         bold: true,
         color: PALETTE.blue,
@@ -1167,7 +1168,7 @@ function renderSlideDiagram(
         y: iy + ih - 0.9,
         w: bW - 0.2,
         h: 0.56,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 12,
         bold: true,
         color: PALETTE.cyan,
@@ -1212,7 +1213,7 @@ function renderSlideDiagram(
         y: iy + ih / 2 - 0.22,
         w: 1.2,
         h: 0.44,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 9.5,
         color: PALETTE.crimson,
         margin: 0,
@@ -1294,7 +1295,7 @@ function renderAdditionalNativeDiagram(
       y: iy + 0.08,
       w: iw - 0.3,
       h: halfH - 0.16,
-      fontFace: 'Calibri',
+      fontFace: 'Aptos',
       fontSize: 11,
       bold: true,
       color: PALETTE.ink,
@@ -1318,7 +1319,7 @@ function renderAdditionalNativeDiagram(
       y: iy + halfH + 0.24,
       w: iw - 0.3,
       h: halfH - 0.16,
-      fontFace: 'Calibri',
+      fontFace: 'Aptos',
       fontSize: 11,
       bold: true,
       color: PALETTE.ink,
@@ -1341,7 +1342,7 @@ function renderAdditionalNativeDiagram(
         y: by,
         w: iw,
         h: 0.2,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 9.5,
         bold: true,
         color: PALETTE.body,
@@ -1373,7 +1374,7 @@ function renderAdditionalNativeDiagram(
         y: ry,
         w: iw,
         h: 0.22,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 10,
         bold: true,
         color: PALETTE.ink,
@@ -1449,7 +1450,7 @@ function renderAdditionalNativeDiagram(
         y: iy + 0.4,
         w: l.w - 0.1,
         h: ih - 0.8,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 10.5,
         bold: true,
         color: PALETTE.ink,
@@ -1478,7 +1479,7 @@ function renderAdditionalNativeDiagram(
         y: iy + 0.35,
         w: iw - 0.8,
         h: ih - 0.7,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 11.5,
         bold: true,
         color: PALETTE.ink,
@@ -1548,7 +1549,7 @@ function renderAdditionalNativeDiagram(
       y: iy + ih * 0.28 + 0.05,
       w: 1.37,
       h: 0.58,
-      fontFace: 'Calibri',
+      fontFace: 'Aptos',
       fontSize: 11,
       bold: true,
       color: PALETTE.ink,
@@ -1572,7 +1573,7 @@ function renderAdditionalNativeDiagram(
       y: iy + 0.12,
       w: iw - 2.65,
       h: 0.46,
-      fontFace: 'Calibri',
+      fontFace: 'Aptos',
       fontSize: 10.5,
       bold: true,
       color: PALETTE.blue,
@@ -1595,7 +1596,7 @@ function renderAdditionalNativeDiagram(
       y: iy + ih - 0.58,
       w: iw - 2.65,
       h: 0.46,
-      fontFace: 'Calibri',
+      fontFace: 'Aptos',
       fontSize: 10.5,
       bold: true,
       color: PALETTE.cyan,
@@ -1675,6 +1676,7 @@ export async function buildPpsxUint8Array(options?: PpsxExportOptions): Promise<
 
   const pptx = new PptxGenJS();
   pptx.layout = 'LAYOUT_WIDE';
+  pptx.theme = { headFontFace: 'Aptos Display', bodyFontFace: 'Aptos' };
   pptx.author = 'Saba Noor';
   pptx.company = 'MPhil Physical Chemistry';
   pptx.subject = 'Energetics of Photochemical Reactions';
@@ -1769,7 +1771,7 @@ export async function buildPpsxUint8Array(options?: PpsxExportOptions): Promise<
         y: 0.85,
         w: 8.0,
         h: 0.32,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 11.5,
         bold: true,
         charSpacing: 2.4,
@@ -1783,7 +1785,7 @@ export async function buildPpsxUint8Array(options?: PpsxExportOptions): Promise<
         y: 1.45,
         w: 8.1,
         h: 1.55,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 38,
         bold: true,
         color: PALETTE.white,
@@ -1807,7 +1809,7 @@ export async function buildPpsxUint8Array(options?: PpsxExportOptions): Promise<
         y: 3.52,
         w: 7.8,
         h: 0.45,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 20,
         color: PALETTE.bgLight,
         margin: 0,
@@ -1819,7 +1821,7 @@ export async function buildPpsxUint8Array(options?: PpsxExportOptions): Promise<
         y: 4.18,
         w: 7.8,
         h: 0.68,
-        fontFace: 'Calibri',
+        fontFace: 'Aptos',
         fontSize: 13.5,
         color: 'CBD5E1',
         lineSpacingMultiple: 1.25,
@@ -1840,11 +1842,11 @@ export async function buildPpsxUint8Array(options?: PpsxExportOptions): Promise<
         [
           {
             text: `Presented by: ${def.metadata?.presenter}   |   Roll No.: ${def.metadata?.rollNo}\n`,
-            options: { fontFace: 'Calibri', fontSize: 12.5, bold: true, color: PALETTE.white },
+            options: { fontFace: 'Aptos', fontSize: 12.5, bold: true, color: PALETTE.white },
           },
           {
             text: `Presented to: ${def.metadata?.supervisor}`,
-            options: { fontFace: 'Calibri', fontSize: 12, color: 'CBD5E1' },
+            options: { fontFace: 'Aptos', fontSize: 12, color: 'CBD5E1' },
           },
         ],
         {
@@ -1907,7 +1909,7 @@ export async function buildPpsxUint8Array(options?: PpsxExportOptions): Promise<
       const varLines: PptxGenJS.TextProps[] = (def.equation?.variables || []).map((v, i, arr) => ({
         text: `${v.symbol}  =  ${v.meaning}`,
         options: {
-          fontFace: 'Calibri',
+          fontFace: 'Aptos',
           fontSize: 13.5,
           color: PALETTE.body,
           paraSpaceAfter: 6,
@@ -1951,7 +1953,7 @@ export async function buildPpsxUint8Array(options?: PpsxExportOptions): Promise<
           [
             {
               text: (def.secondaryEquation.caption || '') + '\n',
-              options: { fontFace: 'Calibri', fontSize: 11.5, bold: true, color: PALETTE.blue },
+              options: { fontFace: 'Aptos', fontSize: 11.5, bold: true, color: PALETTE.blue },
             },
             {
               text: def.secondaryEquation.formula,
@@ -2270,23 +2272,23 @@ export async function buildPpsxUint8Array(options?: PpsxExportOptions): Promise<
         [
           {
             text: 'APPLICATION',
-            options: { fill: { color: PALETTE.navy }, color: PALETTE.white, bold: true, fontFace: 'Calibri', fontSize: 11 },
+            options: { fill: { color: PALETTE.navy }, color: PALETTE.white, bold: true, fontFace: 'Aptos', fontSize: 11 },
           },
           {
             text: 'KEY ENERGY PROCESS',
-            options: { fill: { color: PALETTE.navy }, color: PALETTE.white, bold: true, fontFace: 'Calibri', fontSize: 11 },
+            options: { fill: { color: PALETTE.navy }, color: PALETTE.white, bold: true, fontFace: 'Aptos', fontSize: 11 },
           },
           {
             text: 'MAIN OUTCOME',
-            options: { fill: { color: PALETTE.navy }, color: PALETTE.white, bold: true, fontFace: 'Calibri', fontSize: 11 },
+            options: { fill: { color: PALETTE.navy }, color: PALETTE.white, bold: true, fontFace: 'Aptos', fontSize: 11 },
           },
         ],
         ...(def.tableRows || []).map((r, i) => {
           const rowFill = i % 2 === 0 ? PALETTE.white : PALETTE.panelLight;
           return [
-            { text: r.application, options: { fill: { color: rowFill }, color: PALETTE.ink, bold: true, fontFace: 'Calibri', fontSize: 11.5 } },
-            { text: r.keyProcess, options: { fill: { color: rowFill }, color: PALETTE.body, fontFace: 'Calibri', fontSize: 11.5 } },
-            { text: r.mainOutcome, options: { fill: { color: rowFill }, color: PALETTE.cyan, bold: true, fontFace: 'Calibri', fontSize: 11.5 } },
+            { text: r.application, options: { fill: { color: rowFill }, color: PALETTE.ink, bold: true, fontFace: 'Aptos', fontSize: 11.5 } },
+            { text: r.keyProcess, options: { fill: { color: rowFill }, color: PALETTE.body, fontFace: 'Aptos', fontSize: 11.5 } },
+            { text: r.mainOutcome, options: { fill: { color: rowFill }, color: PALETTE.cyan, bold: true, fontFace: 'Aptos', fontSize: 11.5 } },
           ];
         }),
       ];
@@ -2338,7 +2340,7 @@ export async function buildPpsxUint8Array(options?: PpsxExportOptions): Promise<
             },
             {
               text: ref.citation,
-              options: { fontFace: 'Calibri', fontSize: 11.2, color: PALETTE.ink },
+              options: { fontFace: 'Aptos', fontSize: 11.2, color: PALETTE.ink },
             },
           ],
           {
@@ -2368,5 +2370,6 @@ export async function buildPpsxUint8Array(options?: PpsxExportOptions): Promise<
   return convertPptxBufferToAnimatedPpsx(rawBuffer, animConfigs, {
     loopShow,
     format: options?.format ?? 'ppsx',
+    clickToReveal: options?.clickToReveal,
   });
 }
