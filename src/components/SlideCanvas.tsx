@@ -130,9 +130,9 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({ slide }) => {
   // Title Slide (Slide 1)
   if (slide.layout === 'title') {
     return (
-      <div className="w-full min-h-[420px] aspect-[16/9] bg-[#0A1628] text-slate-50 relative overflow-y-auto overflow-x-hidden flex select-none sm:min-h-0 sm:overflow-hidden">
-        <div className="w-1.5 bg-amber-500 shrink-0" />
-        <div className="flex-1 px-12 py-10 flex flex-col justify-between">
+      <div className="w-full min-h-[420px] aspect-[16/9] bg-[#0A1628] text-slate-50 relative overflow-y-auto overflow-x-hidden flex flex-col select-none sm:min-h-0 sm:flex-row sm:overflow-hidden">
+        <div className="h-1.5 w-full bg-amber-500 shrink-0 sm:h-auto sm:w-1.5" />
+        <div className="flex-1 px-6 py-7 flex flex-col justify-between sm:px-12 sm:py-10">
           <div>
             <motion.div
               initial={{ opacity: 0, y: 8 }}
@@ -146,7 +146,7 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({ slide }) => {
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.2 }}
-              className="mt-5 text-4xl md:text-[42px] font-bold tracking-tight text-white leading-[1.12] max-w-2xl"
+              className="mt-4 text-2xl font-bold tracking-tight text-white leading-[1.12] max-w-2xl sm:mt-5 sm:text-4xl md:text-[42px]"
               style={{ textWrap: 'balance' }}
             >
               ENERGETICS OF PHOTOCHEMICAL REACTIONS
@@ -198,7 +198,7 @@ export const SlideCanvas: React.FC<SlideCanvasProps> = ({ slide }) => {
           </motion.div>
         </div>
 
-        <div className="w-[30%] bg-[#11223D] border-l border-[#1E3A5F] p-6 flex flex-col justify-center">
+        <div className="hidden w-[30%] bg-[#11223D] border-l border-[#1E3A5F] p-6 flex-col justify-center sm:flex">
           <SlideDiagram slideId={1} />
         </div>
       </div>

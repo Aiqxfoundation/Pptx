@@ -57,34 +57,36 @@ function extractAnimatableShapes(slideXml: string): TargetShape[] {
 function buildShapeEffectNode(
   shape: TargetShape,
   delayMs: number,
-  nextId: () => number
+  nextId: () => number,
+  paceMultiplier = 1
 ): string {
   const parId = nextId();
   const setId = nextId();
   const animId = nextId();
+  const scaledDuration = (durationMs: number) => Math.max(120, Math.round(durationMs * paceMultiplier));
 
   let presetID = '10'; // Fade
   let presetSubtype = '0';
-  let effectXml = `<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="${animId}" dur="360"/><p:tgtEl><p:spTgt spid="${shape.id}"/></p:tgtEl></p:cBhvr></p:animEffect>`;
+  let effectXml = `<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="${animId}" dur="${scaledDuration(360)}"/><p:tgtEl><p:spTgt spid="${shape.id}"/></p:tgtEl></p:cBhvr></p:animEffect>`;
 
   if (shape.animStyle === 'wipe') {
     presetID = '22'; // Wipe
     presetSubtype = '8'; // From left
-    effectXml = `<p:animEffect transition="in" filter="wipe(left)"><p:cBhvr><p:cTn id="${animId}" dur="420"/><p:tgtEl><p:spTgt spid="${shape.id}"/></p:tgtEl></p:cBhvr></p:animEffect>`;
+    effectXml = `<p:animEffect transition="in" filter="wipe(left)"><p:cBhvr><p:cTn id="${animId}" dur="${scaledDuration(420)}"/><p:tgtEl><p:spTgt spid="${shape.id}"/></p:tgtEl></p:cBhvr></p:animEffect>`;
   } else if (shape.animStyle === 'zoom') {
     const scaleId = nextId();
     presetID = '23'; // Zoom
     presetSubtype = '0';
     effectXml =
-      `<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="${animId}" dur="340"/><p:tgtEl><p:spTgt spid="${shape.id}"/></p:tgtEl></p:cBhvr></p:animEffect>` +
-      `<p:animScale><p:cBhvr><p:cTn id="${scaleId}" dur="360" fill="hold"/><p:tgtEl><p:spTgt spid="${shape.id}"/></p:tgtEl></p:cBhvr><p:from x="94000" y="94000"/><p:to x="100000" y="100000"/></p:animScale>`;
+      `<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="${animId}" dur="${scaledDuration(340)}"/><p:tgtEl><p:spTgt spid="${shape.id}"/></p:tgtEl></p:cBhvr></p:animEffect>` +
+      `<p:animScale><p:cBhvr><p:cTn id="${scaleId}" dur="${scaledDuration(360)}" fill="hold"/><p:tgtEl><p:spTgt spid="${shape.id}"/></p:tgtEl></p:cBhvr><p:from x="94000" y="94000"/><p:to x="100000" y="100000"/></p:animScale>`;
   } else if (shape.animStyle === 'rise') {
     const moveId = nextId();
     presetID = '2'; // Fly In (subtle)
     presetSubtype = '4';
     effectXml =
-      `<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="${animId}" dur="420"/><p:tgtEl><p:spTgt spid="${shape.id}"/></p:tgtEl></p:cBhvr></p:animEffect>` +
-      `<p:anim calcmode="lin" valueType="num"><p:cBhvr override="childStyle"><p:cTn id="${moveId}" dur="360" fill="hold"/><p:tgtEl><p:spTgt spid="${shape.id}"/></p:tgtEl><p:attrNameLst><p:attrName>ppt_y</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm="0"><p:val><p:strVal val="#ppt_y+0.025"/></p:val></p:tav><p:tav tm="100000"><p:val><p:strVal val="#ppt_y"/></p:val></p:tav></p:tavLst></p:anim>`;
+      `<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="${animId}" dur="${scaledDuration(420)}"/><p:tgtEl><p:spTgt spid="${shape.id}"/></p:tgtEl></p:cBhvr></p:animEffect>` +
+      `<p:anim calcmode="lin" valueType="num"><p:cBhvr override="childStyle"><p:cTn id="${moveId}" dur="${scaledDuration(360)}" fill="hold"/><p:tgtEl><p:spTgt spid="${shape.id}"/></p:tgtEl><p:attrNameLst><p:attrName>ppt_y</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst><p:tav tm="0"><p:val><p:strVal val="#ppt_y+0.025"/></p:val></p:tav><p:tav tm="100000"><p:val><p:strVal val="#ppt_y"/></p:val></p:tav></p:tavLst></p:anim>`;
   }
 
   return `<p:par><p:cTn id="${parId}" presetID="${presetID}" presetClass="entr" presetSubtype="${presetSubtype}" fill="hold" nodeType="withEffect"><p:stCondLst><p:cond delay="${delayMs}"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="${setId}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${shape.id}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set>${effectXml}</p:childTnLst></p:cTn></p:par>`;
@@ -218,7 +220,7 @@ function buildRevealSteps(shapes: TargetShape[]): TargetShape[][] {
   return steps;
 }
 
-function buildClickTimingXml(shapes: TargetShape[], nextId: () => number): string {
+function buildClickTimingXml(shapes: TargetShape[], nextId: () => number, paceMultiplier = 1): string {
   const tmRootId = nextId();
   const mainSeqId = nextId();
   const revealSteps = buildRevealSteps(shapes);
@@ -227,7 +229,7 @@ function buildClickTimingXml(shapes: TargetShape[], nextId: () => number): strin
     const clickGroupId = nextId();
     const subGroupId = nextId();
     const effectNodes = step
-      .map((shape, groupIndex) => buildShapeEffectNode(shape, groupIndex * 75, nextId))
+      .map((shape, groupIndex) => buildShapeEffectNode(shape, Math.round(groupIndex * 75 * paceMultiplier), nextId, paceMultiplier))
       .join('');
     return `<p:par><p:cTn id="${clickGroupId}" fill="hold" nodeType="clickEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="${subGroupId}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${effectNodes}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>`;
   });
@@ -235,12 +237,12 @@ function buildClickTimingXml(shapes: TargetShape[], nextId: () => number): strin
   return `<p:timing><p:tnLst><p:par><p:cTn id="${tmRootId}" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="${mainSeqId}" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${clickGroups.join('')}</p:childTnLst><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst>${bldLst}</p:bldLst></p:timing>`;
 }
 
-function buildTimingXml(shapes: TargetShape[], slideDurationMs: number, clickToReveal = false): string {
+function buildTimingXml(shapes: TargetShape[], slideDurationMs: number, clickToReveal = false, paceMultiplier = 1): string {
   if (shapes.length === 0) return '';
 
   let cTnCounter = 1;
   const nextId = () => cTnCounter++;
-  if (clickToReveal) return buildClickTimingXml(shapes, nextId);
+  if (clickToReveal) return buildClickTimingXml(shapes, nextId, paceMultiplier);
 
   const tmRootId = nextId();
   const mainSeqId = nextId();
@@ -262,7 +264,7 @@ function buildTimingXml(shapes: TargetShape[], slideDurationMs: number, clickToR
 export async function convertPptxBufferToAnimatedPpsx(
   pptxData: ArrayBuffer | Uint8Array,
   configs: SlideAnimationConfig[],
-  options?: { loopShow?: boolean; format?: 'ppsx' | 'pptx'; clickToReveal?: boolean }
+  options?: { loopShow?: boolean; format?: 'ppsx' | 'pptx'; clickToReveal?: boolean; paceMultiplier?: number }
 ): Promise<Uint8Array> {
   const zip = await JSZip.loadAsync(pptxData);
   const format = options?.format ?? 'ppsx';
@@ -298,7 +300,7 @@ export async function convertPptxBufferToAnimatedPpsx(
 
     const shapes = extractAnimatableShapes(slideXml);
     const transitionXml = buildTransitionXml(cfg.transition);
-    const timingXml = buildTimingXml(shapes, cfg.durationMs, options?.clickToReveal ?? false);
+    const timingXml = buildTimingXml(shapes, cfg.durationMs, options?.clickToReveal ?? false, options?.paceMultiplier ?? 1);
 
     slideXml = slideXml.replace('</p:sld>', `${transitionXml}${timingXml}</p:sld>`);
     zip.file(slidePath, slideXml);
