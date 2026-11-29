@@ -5,8 +5,8 @@ import { buildPpsxUint8Array } from '../src/lib/ppsxBuilder';
 
 async function main() {
   const bytes = await buildPpsxUint8Array({
-    paceMultiplier: 1.0,
-    transitionOverride: 'auto',
+    paceMultiplier: 1.15,
+    transitionOverride: 'fade',
     loopShow: false,
     clickToReveal: true,
   });

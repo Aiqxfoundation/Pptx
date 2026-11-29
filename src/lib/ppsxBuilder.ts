@@ -2371,5 +2371,6 @@ export async function buildPpsxUint8Array(options?: PpsxExportOptions): Promise<
     loopShow,
     format: options?.format ?? 'ppsx',
     clickToReveal: options?.clickToReveal,
+    paceMultiplier: pace,
   });
 }
