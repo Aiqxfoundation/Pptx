@@ -4,7 +4,12 @@ import JSZip from 'jszip';
 import { buildPpsxUint8Array } from '../src/lib/ppsxBuilder';
 
 async function main() {
-  const bytes = await buildPpsxUint8Array({ paceMultiplier: 1.0, transitionOverride: 'auto', loopShow: false });
+  const bytes = await buildPpsxUint8Array({
+    paceMultiplier: 1.0,
+    transitionOverride: 'auto',
+    loopShow: false,
+    clickToReveal: true,
+  });
 
   const outPath = path.resolve(process.cwd(), 'public', 'Energetics_of_Photochemical_Reactions_MPhil.ppsx');
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
@@ -29,7 +34,13 @@ async function main() {
       throw new Error(`Slide ${i} must advance on click and must not use timed auto-advance`);
     }
     if (!slideXml.includes('<p:timing>') || !slideXml.includes('nodeType="withEffect"')) {
-      throw new Error(`Slide ${i} missing auto-triggered p:timing animations`);
+      throw new Error(`Slide ${i} is missing native entrance animations`);
+    }
+    if (!slideXml.includes('nodeType="clickEffect"')) {
+      throw new Error(`Slide ${i} is missing click-triggered reveal groups`);
+    }
+    if (/<p:pic\b/.test(slideXml)) {
+      throw new Error(`Slide ${i} contains flattened image content instead of editable slide objects`);
     }
     // Check cTn id uniqueness per slide
     const cTnIds = [...slideXml.matchAll(/<p:cTn\s+id="(\d+)"/g)].map((m) => m[1]);
@@ -42,7 +53,7 @@ async function main() {
   }
 
   console.log(`Generated & verified ${outPath} (${(bytes.byteLength / 1024).toFixed(1)} KB)`);
-  console.log(`All 22 slides verified: slideshow.main+xml, showPr useTimings="1", click-driven transitions, ${totalAnimations} staggered animations.`);
+  console.log(`All 22 slides verified: native editable objects, click-driven transitions, ${totalAnimations} entrance animations grouped into presenter-controlled reveal steps.`);
 }
 
 main().catch((err) => {
